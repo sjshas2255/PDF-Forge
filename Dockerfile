@@ -19,6 +19,9 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 
 COPY . .
+# COPY keeps the host's file modes; a checkout with owner-only permissions
+# (common on NAS shares) would be unreadable to the non-root "node" user.
+RUN find /app -path /app/node_modules -prune -o -exec chmod a+rX {} +
 
 USER node
 EXPOSE 3000
